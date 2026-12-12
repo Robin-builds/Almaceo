@@ -43,6 +43,7 @@ migracion_requerida() {
     bodega_sin_cascada.sql|usuarios_insert_cross_tenant.sql) echo 20261121182742 ;;
     aislamiento_empresas.sql|movimientos_inmutables.sql) echo 20261121191038 ;;
     planes_*.sql) echo 20261121231615 ;;
+    billing_*.sql) echo 20261212200000 ;;
     *) echo "" ;;
   esac
 }

@@ -102,6 +102,8 @@ declare
     i uuid;
     r jsonb;
     v_hasta timestamptz;
+    v_int billing.intentos;
+    v_s billing.suscripciones;
 begin
     -- ---- US1/US2: contratación normal (Standard, primer pago, con cupo) ----
     i1 := pg_temp.intento(' normal@billing.test ', 'STANDARD', '1');
@@ -225,6 +227,21 @@ begin
     perform pg_temp.exige(r ->> 'cancelar_en_fintoc', 'sub_9', 'FR-019 cancelar duplicada');
     perform pg_temp.exige((select c.resultado from billing.cobros c where c.fintoc_invoice_id = 'inv_9'), 'duplicado', 'FR-019 cobro duplicado');
     perform pg_temp.exige((select count(*) from billing.suscripciones s where s.email = 'doble@billing.test')::text, '1', 'FR-019 una suscripción');
+
+    -- ---- Carrera finished/invoice.paid del MISMO intento (avisos en paralelo) ----
+    -- El aviso que pierde la carrera llama a crear_suscripcion sin ver la fila del otro y choca
+    -- con el índice por correo. Se simula llamándola de nuevo para un intento que ya la tiene:
+    -- debe devolver esa suscripción, no tratarla como duplicada.
+    i := pg_temp.intento('carrera@billing.test', 'STANDARD', '10');
+    r := pg_temp.finished('10');
+    select * into v_int from billing.intentos x where x.id = i;
+    v_s := billing.crear_suscripcion(v_int, 'sub_10', 'cus_10');
+    perform pg_temp.exige((v_s.id is not null)::text, 'true', 'carrera: devuelve la suscripción del intento');
+    perform pg_temp.exige(billing.es_duplicada(v_s)::text, 'false', 'carrera: no es duplicada');
+    r := pg_temp.pagada('ev_pay_10', '10', 'inv_10');
+    perform pg_temp.exige(pg_temp.estado_sub('10'), 'activa', 'carrera: suscripción activa');
+    perform pg_temp.exige((select c.resultado from billing.cobros c where c.fintoc_invoice_id = 'inv_10'), 'pagado', 'carrera: cobro pagado');
+    perform pg_temp.exige(r ->> 'cancelar_en_fintoc', null, 'carrera: no cancela en Fintoc');
 
     -- ---- Principio IV: checkout expirado borra el correo; intento expirado → SIN_COBRO ----
     i := pg_temp.intento('expira@billing.test', 'PREMIUM', '5');

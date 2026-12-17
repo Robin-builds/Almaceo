@@ -19,13 +19,14 @@ Correr en Sandbox, y en Producción solo lectura antes de promover:
 
 ## 2. Aplicar la migración en Sandbox
 
-Aplicar el archivo nuevo de `supabase/migrations/` en Sandbox y confirmar que aparece en `list_migrations`.
+Aplicar en Sandbox, en orden, `20261217120000_usuarios_solo_admin.sql` y `20261217120100_usuarios_ultimo_admin.sql`, y confirmar que aparecen en `list_migrations`.
 
 ## 3. Tests automáticos
 
 | Paso | Comando | Resultado esperado | Criterios |
 |---|---|---|---|
-| Nuevo test | `psql "$STOREFLOW_SANDBOX_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/usuarios_solo_admin.sql` | Una fila `OK usuarios_solo_admin` | SC-001–010, 012–014, 018, 019 |
+| Permisos | `psql "$STOREFLOW_SANDBOX_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/usuarios_solo_admin.sql` | Una fila `OK usuarios_solo_admin` | SC-001–009, 012, 014, 018 |
+| Último ADMIN | `psql "$STOREFLOW_SANDBOX_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/usuarios_ultimo_admin.sql` | Una fila `OK usuarios_ultimo_admin` | SC-010, 013, 019 |
 | Concurrencia | `sh scripts/test-usuarios-concurrencia.sh` | Sale con 0; "0 empresas sin ADMIN" en los dos escenarios de 100 intentos | SC-011, SC-020 |
 | Regresión | Los 10 archivos existentes de `supabase/tests/` | Cada uno imprime su fila `OK …` | SC-015 |
 
@@ -46,5 +47,5 @@ Con el token de un OPERADOR:
 
 ## 6. Promoción a Producción
 
-Solo con los pasos 1 a 5 en verde: `scripts/promover-migracion.sh <archivo>` (o los mismos 6 pasos vía MCP,
+Solo con los pasos 1 a 5 en verde: `scripts/promover-migracion.sh <archivo>` para cada migración, en orden (o los mismos 6 pasos vía MCP,
 con confirmación explícita del dueño antes del paso 5).

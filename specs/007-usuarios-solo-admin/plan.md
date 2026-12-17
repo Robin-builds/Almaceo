@@ -7,7 +7,7 @@
 ## Summary
 
 Hoy cualquier miembro de una empresa puede insertar, modificar o eliminar usuarios de esa empresa por REST. Un
-OPERADOR puede darse rol ADMIN o eliminar al dueño. El cambio es solo de base de datos, en una migración:
+OPERADOR puede darse rol ADMIN o eliminar al dueño. El cambio es solo de base de datos, en dos migraciones (una por prioridad, para poder entregar P1 sin P2):
 
 1. Reemplazar la política `usuarios_empresa` (`FOR ALL`) por políticas por operación. Todos leen su empresa;
    solo un ADMIN, evaluado en cada consulta con `public.es_admin()`, modifica o elimina.
@@ -38,7 +38,7 @@ lo toman las degradaciones y eliminaciones de ADMIN.
 **Constraints**: sin publicar versión nueva de la app (FR-009); el permiso se evalúa en cada operación (FR-008);
 correcto con transacciones simultáneas (FR-007).
 
-**Scale/Scope**: 1 migración, 1 test SQL nuevo, 1 script de concurrencia nuevo, 0 cambios en app y Edge Functions.
+**Scale/Scope**: 2 migraciones, 2 tests SQL nuevos, 1 script de concurrencia nuevo, 0 cambios en app y Edge Functions.
 
 ## Constitution Check
 
@@ -83,9 +83,11 @@ specs/007-usuarios-solo-admin/
 ```text
 supabase/
 ├── migrations/
-│   └── 2026121x…_usuarios_solo_admin.sql   # NUEVO: políticas, privilegios, es_admin(), trigger último ADMIN
+│   ├── 20261217120000_usuarios_solo_admin.sql   # NUEVO (US1/US2): es_admin(), políticas, privilegios
+│   └── 20261217120100_usuarios_ultimo_admin.sql # NUEVO (US3): trigger último ADMIN
 └── tests/
-    └── usuarios_solo_admin.sql             # NUEVO: SC-001–010, 012–014, 018, 019
+    ├── usuarios_solo_admin.sql             # NUEVO: SC-001–009, 012, 014, 018
+    └── usuarios_ultimo_admin.sql           # NUEVO: SC-010, 013, 019
 
 scripts/
 └── test-usuarios-concurrencia.sh           # NUEVO: SC-011, SC-020 (solo Sandbox)

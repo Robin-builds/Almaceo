@@ -92,9 +92,12 @@ Estado actual leído del repo (migraciones, Edge Functions y app). No hay `NEEDS
 ## R6 — Pruebas
 
 - **Decision:**
-  - `supabase/tests/usuarios_solo_admin.sql`: una transacción con `ROLLBACK`, en el estilo de los tests
-    actuales (bloques `do $$` que lanzan excepción si algo falla y una fila `OK usuarios_solo_admin` al final).
-    Cubre SC-001 a SC-010, SC-012 a SC-014, SC-018 y SC-019. Lo corre el `pre-push` con el resto.
+  - `supabase/tests/usuarios_solo_admin.sql` (R1–R3, R5) y `supabase/tests/usuarios_ultimo_admin.sql` (R4):
+    una transacción con `ROLLBACK` cada uno, en el estilo de los tests actuales (bloques `do $$` que lanzan
+    excepción si algo falla y una fila `OK …` al final). El primero cubre SC-001 a SC-009, SC-012, SC-014 y
+    SC-018; el segundo SC-010, SC-013 y SC-019. Los corre el `pre-push` con el resto.
+  - Dos migraciones, `…_usuarios_solo_admin.sql` (R1–R3) y `…_usuarios_ultimo_admin.sql` (R4), para poder
+    aplicar y validar P1 en Sandbox sin editar después una migración ya aplicada.
   - `scripts/test-usuarios-concurrencia.sh`: conexiones simultáneas reales contra Sandbox, en el estilo de
     `test-planes-concurrencia.sh` (rechaza URLs de Producción y limpia al terminar). Cubre SC-011 y SC-020.
   - SC-015: correr los 10 tests existentes después de aplicar la migración.

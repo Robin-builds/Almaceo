@@ -122,3 +122,25 @@ Datos sintéticos creados en Sandbox para estas pruebas: empresa "QA 007 SpA"
   "401/403"); se corrigió en `contracts/usuarios-rest.md`.
 
 ## Producción
+
+### T036 — revisión solo lectura (2026-12-17)
+
+- **Modo:** `PGOPTIONS=-c default_transaction_read_only=on` **no** tuvo efecto (el pooler lo ignora; `show` dio
+  `off`). Las consultas de esa primera pasada fueron solo `SELECT`. La segunda pasada usó
+  `begin transaction read only` (`transaction_read_only = on`, comprobado) y terminó en `rollback`.
+- **(a) Empresas sin ADMIN:** 0 de 15. ✔
+- **(b) ADMIN por empresa:** las 15 empresas tienen exactamente 1 ADMIN, y en las 15 es el primer usuario de la
+  empresa (quien la registró). 15 ADMIN y 10 OPERADOR en total; ningún `rol` fuera de ADMIN/OPERADOR. No hay
+  señales de un OPERADOR que se haya puesto ADMIN. Lista mostrada al dueño en la sesión (no se copia aquí
+  para no guardar datos de clientes en el repo). **Pendiente: confirmación del dueño.**
+- **(c) Reglas de `usuarios`:** idénticas a Sandbox antes de la spec 007 (política `usuarios_empresa` `ALL`,
+  privilegios completos para `anon` y `authenticated`, mismos 3 triggers, sin `es_admin` ni
+  `proteger_ultimo_admin`). ✔
+- **(c) Historial de migraciones: ✖ deriva.** Misma lista salvo la carga masiva de `stockflow-web`:
+
+  | Proyecto | Versión registrada de `carga_masiva_productos` |
+  |---|---|
+  | Sandbox | `20261213221336` |
+  | Producción | `20261213221831` (coincide con el archivo de `stockflow-web`) |
+
+  Con esta diferencia, `promover-migracion.sh` (paso 2b) se niega a promover. **Bloquea T037** hasta igualar.

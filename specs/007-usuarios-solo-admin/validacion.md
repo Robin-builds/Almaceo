@@ -144,3 +144,19 @@ Datos sintéticos creados en Sandbox para estas pruebas: empresa "QA 007 SpA"
   | Producción | `20261213221831` (coincide con el archivo de `stockflow-web`) |
 
   Con esta diferencia, `promover-migracion.sh` (paso 2b) se niega a promover. **Bloquea T037** hasta igualar.
+
+### Igualación de Sandbox (2026-12-17, autorizada por el dueño)
+
+En Sandbox, la migración de `stockflow-web` `carga_masiva_productos` pasó de la versión `20261213221336` a
+`20261213221831`, con el texto registrado de Producción, y `cargar_productos` se recreó con la definición de
+Producción (misma lógica; solo cambiaban comentarios). Historial previo idéntico en ambos ambientes.
+
+### T037 — Promoción (2026-12-17)
+
+- `promover-migracion.sh` pasó los pasos 1 a 4 (Sandbox registrada, historial idéntico, 12 tests en verde) y
+  falló en el paso 5 por la codificación de `psql -v contenido` en Windows (`carácter multibyte no válido`).
+  Corre con `-1`: no se aplicó nada.
+- Pasos 5 y 6 hechos a mano con el mismo método (migración + registro en `schema_migrations` en una sola
+  transacción): `20261217120000` y `20261217120100` aplicadas y registradas en Producción.
+- **Tests en Producción: 12 de 12 en verde** (cada uno termina en `ROLLBACK`).
+- Pendiente aparte: arreglar el paso 5 de `promover-migracion.sh` para Windows.

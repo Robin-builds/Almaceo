@@ -6,7 +6,7 @@
 
 **Created**: 2026-12-17
 
-**Status**: Draft — puerta de entrada cumplida (constitución 1.3.0, 2026-12-17)
+**Status**: Implementada en Producción el 2026-12-17 — evidencia en [validacion.md](./validacion.md)
 
 **Repo**: `Almaceo` (Android + `supabase/`). Solo cambia la base de datos.
 

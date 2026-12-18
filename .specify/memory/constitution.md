@@ -1,6 +1,8 @@
 <!--
 Sync Impact Report
-- Versión: 1.2.0 → 1.2.1 (PATCH: sección "Ambientes", nombre y package del build sandbox → "Almaceo Sandbox" / `cl.almaceo.app.sandbox`, spec 004)
+- Versión: 1.2.1 → 1.3.0 (MINOR: la decisión "Roles solo en la app, no en RLS" pasa a tener una
+  excepción para `public.usuarios`, spec 007)
+- Anterior: 1.2.0 → 1.2.1 (PATCH: sección "Ambientes", nombre y package del build sandbox → "Almaceo Sandbox" / `cl.almaceo.app.sandbox`, spec 004)
 - Anterior: 1.1.0 → 1.2.0 (MINOR: nueva sección "Alcance de los cambios: solo lo solicitado")
 - Principios creados: I Stock derivado, II Historial inmutable, III Aislamiento entre empresas,
   IV Montos en CLP enteros, V Identidad global de registros
@@ -13,7 +15,7 @@ Sync Impact Report
 
 # Constitución — StoreFlow (Android)
 
-**Versión**: 1.2.1 | **Ratificada**: 2026-11-20 | **Última enmienda**: 2026-12-09
+**Versión**: 1.3.0 | **Ratificada**: 2026-11-20 | **Última enmienda**: 2026-12-17
 
 ## Fallo capital
 
@@ -193,9 +195,15 @@ con el servidor. Las PK son UUID generados en el cliente. Única excepción:
   prácticamente nula, y los movimientos, que determinan el stock, nunca chocan (solo
   inserción con UUID propio). No es principio ni deuda. Si cambia el perfil de uso, se
   reevalúa con una enmienda MINOR. (Decisión del 2026-11-20.)
-- **Roles (ADMIN/OPERADOR) solo en la app, no en RLS.** Un OPERADOR podría hacer por REST lo
-  que la UI le oculta, siempre dentro de su propia empresa. Es un riesgo aceptado: no
-  rompe el principio III.
+- **Roles (ADMIN/OPERADOR) solo en la app, no en RLS, salvo en `usuarios`.** Un OPERADOR
+  podría hacer por REST lo que la UI le oculta sobre productos, bodegas, lotes, proveedores,
+  propiedades y datos de la empresa, siempre dentro de su propia empresa. Es un riesgo
+  aceptado: no rompe el principio III.
+  - **Excepción `usuarios` (spec 007, decisión del 2026-12-17):** ahí el rol se hace cumplir
+    en el servidor, porque el riesgo no era acotado: un OPERADOR podía darse rol ADMIN o
+    eliminar al dueño. Solo un ADMIN de la empresa cambia roles (y solo el rol) y elimina
+    usuarios; nadie da de alta usuarios directo en la base; ninguna empresa queda sin ADMIN.
+    Se verifica con los tests SQL de la spec 007.
 
 ## Deuda de cumplimiento
 
@@ -262,3 +270,4 @@ configuración, documentación, dependencias y servicios externos.
 | 1.1.0 | 2026-11-20 | Se agrega la sección "Ambientes: Sandbox → Producción" (NO NEGOCIABLE) y la puerta 0. Cierre de D1 y D2, decisión de D3 (borrado lógico), avance de D4 y D5, nueva deuda D10. |
 | 1.2.0 | 2026-11-20 | Se agrega la sección "Alcance de los cambios: solo lo solicitado" (NO NEGOCIABLE), a pedido del dueño. |
 | 1.2.1 | 2026-12-09 | PATCH: el build sandbox pasa a "Almaceo Sandbox" (`cl.almaceo.app.sandbox`) por el rebrand de la spec 004. Sin cambio de reglas. |
+| 1.3.0 | 2026-12-17 | MINOR: "Roles solo en la app, no en RLS" deja fuera la tabla `usuarios`, donde el rol se hace cumplir en el servidor (spec 007), a pedido del dueño. Para los demás datos la decisión no cambia. |

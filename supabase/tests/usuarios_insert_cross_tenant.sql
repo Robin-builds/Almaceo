@@ -2,7 +2,9 @@
 -- Regresión: cross-tenant insert en public.usuarios
 --
 -- 1. Intrusión: un usuario autenticado sin fila en usuarios NO puede insertarse en una
---    empresa existente (42501 por RLS).
+--    empresa existente (42501). Desde la spec 007 lo frena primero la falta de privilegio
+--    INSERT (`permission denied for table usuarios`); sin ese privilegio, lo frena RLS
+--    (`row-level security`). Se acepta cualquiera de las dos capas.
 -- 2. Happy path: registrar_empresa() sigue creando empresa, usuario ADMIN y bodega.
 --
 -- Todo corre dentro de una transacción que termina en ROLLBACK: no deja datos.
@@ -33,8 +35,9 @@ begin
         raise exception 'AISLAMIENTO VIOLADO: un usuario sin empresa se insertó en una empresa ajena';
     exception
         when insufficient_privilege then
-            if sqlerrm not like '%row-level security%' then
-                raise exception 'Falló con 42501 pero no por RLS: %', sqlerrm;
+            if sqlerrm not like '%row-level security%'
+               and sqlerrm not like '%permission denied for table usuarios%' then
+                raise exception 'Falló con 42501 pero no por privilegio ni RLS: %', sqlerrm;
             end if;
     end;
 end $$;

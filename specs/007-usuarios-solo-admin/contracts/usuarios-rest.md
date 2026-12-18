@@ -6,11 +6,11 @@ Interfaz que usan la app Android y el dashboard. Lo que la app ya envía no camb
 |---|---|---|---|
 | `GET /rest/v1/usuarios` | Miembro | 200, usuarios de su empresa | Igual |
 | `GET /rest/v1/usuarios` | Cuenta sin empresa | 200, `[]` | Igual |
-| `POST /rest/v1/usuarios` | Cualquiera | 201 dentro de su empresa | 401/403 (`42501`), 0 filas |
+| `POST /rest/v1/usuarios` | Cualquiera | 201 dentro de su empresa | 403 (`42501`), 0 filas |
 | `PATCH …?id=eq.X` `{"rol":"…"}` | ADMIN, X de su empresa, no deja la empresa sin ADMIN | 204, 1 fila | Igual |
 | `PATCH …?id=eq.X` `{"rol":"OPERADOR"}` | ADMIN, X es el único ADMIN | 204, 1 fila | 400, `code: SFP07`, 0 filas |
-| `PATCH …?id=eq.X` `{"rol":"…"}` | OPERADOR | 204, 1 fila | 204, 0 filas |
-| `PATCH …?id=eq.X` `{"nombre"\|"email"\|"empresa_id":…}` | Cualquiera | 204, 1 fila | 401/403 (`42501`), 0 filas |
+| `PATCH …?id=eq.X` `{"rol":"…"}` | OPERADOR | 204, 1 fila | 204, 0 filas (200 `[]` con `return=representation`) |
+| `PATCH …?id=eq.X` `{"nombre"\|"email"\|"empresa_id":…}` | Cualquiera | 204, 1 fila | 403 (`42501`), 0 filas |
 | `DELETE …?id=eq.X` | ADMIN, X de su empresa, no es el último ADMIN | 204, 1 fila | Igual |
 | `DELETE …?id=eq.X` | ADMIN, X es el único ADMIN | 204, 1 fila | 400, `code: SFP07`, 0 filas |
 | `DELETE …?id=eq.X` | OPERADOR | 204, 1 fila | 204, 0 filas |

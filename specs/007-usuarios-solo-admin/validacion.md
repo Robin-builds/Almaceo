@@ -90,4 +90,35 @@ este repo. La comparación Sandbox ↔ Producción se hace en T036.
 
 ## Manual
 
+Dispositivo: Samsung SM-S731B, "Almaceo Sandbox" (`cl.almaceo.app.sandbox`) ya instalada, sin reinstalar.
+Datos sintéticos creados en Sandbox para estas pruebas: empresa "QA 007 SpA"
+(`7891ee8b-e820-457f-88a2-b81580a16099`), ADMIN `qa007.admin@example.com`, OPERADOR
+`qa007.operador@example.com`.
+
+- **Registro de empresa desde la app (FR-009):** OK. La base quedó con 1 empresa, 1 ADMIN y 1 bodega.
+- **SC-016, paso 1, registrar operador desde la app:** OK. "Usuario registrado exitosamente"; Edge Function
+  HTTP 200; en la base, `Operador QA` con rol `OPERADOR`.
+- **SC-017 y contrato, con la sesión del OPERADOR por REST:**
+
+  | Intento | Respuesta | Efecto en la base |
+  |---|---|---|
+  | `PATCH rol=ADMIN` sobre sí mismo | 200 `[]` (con `return=representation`) | Sigue OPERADOR |
+  | `DELETE` del ADMIN | 200 `[]` | ADMIN intacto |
+  | `POST` alta directa | 403, `42501 permission denied` | Nada creado |
+  | `PATCH nombre` sobre sí mismo | 403, `42501 permission denied` | Sin cambios |
+  | `resetear-password-usuario` contra el ADMIN | **403** "Se requiere rol ADMIN" | — |
+
+- **SC-016, pasos 2 y 3, en la app como ADMIN:**
+  - Cambiar rol de "Operador QA" a Administrador → "Rol actualizado"; en la base `ADMIN`.
+  - Volverlo a Operador (había dos ADMIN) → "Rol actualizado"; en la base `OPERADOR`.
+  - Eliminarlo → "Usuario eliminado"; en la base ya no existe; al salir y volver a Usuarios no reaparece.
+  - Sin `FATAL EXCEPTION` en logcat. **SC-016 cumplido.**
+- **Ajuste del teléfono:** se activó "pantalla encendida mientras carga" (`svc power stayon usb`) con permiso
+  del dueño y se restauró al valor previo (`0`) al terminar.
+- **Contrato, con la sesión del ADMIN (único ADMIN):** degradarse y eliminarse responden **400**
+  `{"code":"SFP07","message":"La empresa debe conservar al menos un ADMIN"}`; sigue siendo ADMIN.
+
+- **T035, contrato:** coincide con lo observado. Único ajuste: las respuestas por privilegio son 403 (no
+  "401/403"); se corrigió en `contracts/usuarios-rest.md`.
+
 ## Producción
